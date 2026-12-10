@@ -61,6 +61,7 @@ On the source machine, refresh the bundle from the live sources, audit, commit, 
 
 ```bash
 python3 scripts/copy-skills.py && python3 scripts/audit.py
+git add -A
 git commit -m "skills: sync bundle to live source"
 git push
 ```
