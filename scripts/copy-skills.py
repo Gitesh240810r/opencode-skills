@@ -90,7 +90,7 @@ def main():
     DEST.mkdir(parents=True)
 
     # Copy each source into a staging dir, then merge into DEST so the final
-    # tree contains exactly the 59 top-level skill directories.
+    # tree contains exactly the 44 + 15 top-level skill directories.
     for src in (SRC_A, SRC_B):
         stage = REPO_ROOT / ".copy-stage"
         if stage.exists():
