@@ -42,11 +42,13 @@ while [ "$#" -gt 0 ]; do
             ;;
         --harness)
             [ "$#" -ge 2 ] || die "--harness requires an argument"
+            [ -n "$2" ] || die "--harness requires a non-empty argument"
             harness="$2"
             shift 2
             ;;
         --target)
             [ "$#" -ge 2 ] || die "--target requires an argument"
+            [ -n "$2" ] || die "--target requires a non-empty argument"
             target="$2"
             shift 2
             ;;
@@ -116,13 +118,10 @@ fi
 
 backup_dir="$target/.backup-$(date '+%Y%m%d-%H%M%S')"
 installed=0
+would=0
 skipped=0
 total=0
 failed=0
-
-if [ "$dry_run" -eq 0 ]; then
-    mkdir -p -- "$target" || die "cannot create target directory: $target"
-fi
 
 for src in "$skills_dir"/*/; do
     [ -d "$src" ] || continue
@@ -150,9 +149,11 @@ for src in "$skills_dir"/*/; do
         else
             printf 'WOULD COPY %s -> %s\n' "$name" "$dest"
         fi
-        installed=$((installed + 1))
+        would=$((would + 1))
         continue
     fi
+
+    mkdir -p -- "$target" || die "cannot create target directory: $target"
 
     if [ -e "$dest" ] || [ -L "$dest" ]; then
         if ! mkdir -p -- "$backup_dir" || ! mv -- "$dest" "$backup_dir/$name"; then
@@ -178,5 +179,11 @@ for src in "$skills_dir"/*/; do
     installed=$((installed + 1))
 done
 
-printf 'installed=%s skipped=%s total=%s\n' "$installed" "$skipped" "$total"
+[ "$total" -ne 0 ] || die "no skills found in $skills_dir (empty bundle)"
+
+if [ "$dry_run" -eq 1 ]; then
+    printf 'installed=%s skipped=%s total=%s would=%s\n' "$installed" "$skipped" "$total" "$would"
+else
+    printf 'installed=%s skipped=%s total=%s\n' "$installed" "$skipped" "$total"
+fi
 exit "$failed"

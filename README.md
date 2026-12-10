@@ -8,7 +8,7 @@ See `INVENTORY.md` for the full report.
 Clone this repo, then run the installer for your harness:
 
 ```bash
-git clone git@github.com:Gitesh240810r/opencode-skills.git
+git clone https://github.com/Gitesh240810r/opencode-skills.git
 cd opencode-skills
 ```
 

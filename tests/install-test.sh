@@ -104,4 +104,38 @@ grep -q 'skills/' "$T/h.err" || fail "h stderr does not mention skills/"
 [ ! -e "$T/h-target" ] || fail "h target was touched"
 echo "PASS h"
 
+# (i) empty flag values: --target '' and --harness '' exit nonzero, stderr names flag, nothing created
+out="$(env HOME="$T/fakehome" "$INSTALL" --harness claude --target '' --dry-run 2>&1)"
+rc=$?
+[ "$rc" -ne 0 ] || fail "i --target '' exit=0 expected nonzero"
+printf '%s\n' "$out" | grep -q -- '--target' || fail "i --target '' stderr does not mention --target: $out"
+[ ! -e "$T/fakehome/.claude/skills" ] || fail "i --target '' created \$HOME/.claude/skills"
+out="$(env HOME="$T/fakehome" "$INSTALL" --harness '' --dry-run 2>&1)"
+rc=$?
+[ "$rc" -ne 0 ] || fail "i --harness '' exit=0 expected nonzero"
+printf '%s\n' "$out" | grep -q -- '--harness' || fail "i --harness '' stderr does not mention --harness: $out"
+[ ! -e "$T/fakehome/.claude/skills" ] || fail "i --harness '' created \$HOME/.claude/skills"
+echo "PASS i"
+
+# (j) dry-run final line: installed=0 and would=59; target not created
+out="$("$INSTALL" --target "$T/j" --dry-run 2>&1)"
+rc=$?
+[ "$rc" -eq 0 ] || fail "j exit=$rc out=$out"
+last="$(printf '%s\n' "$out" | tail -n 1)"
+printf '%s\n' "$last" | grep -q 'installed=0' || fail "j final line missing installed=0: '$last'"
+printf '%s\n' "$last" | grep -q 'would=59' || fail "j final line missing would=59: '$last'"
+[ ! -e "$T/j" ] || fail "j dry-run created target"
+echo "PASS j"
+
+# (k) empty bundle: install.sh + empty skills/ -> nonzero, stderr mentions no skills/empty, nothing installed
+mkdir -p "$T/k-bundle/skills"
+cp "$INSTALL" "$T/k-bundle/install.sh" || fail "k could not copy install.sh"
+chmod +x "$T/k-bundle/install.sh"
+"$T/k-bundle/install.sh" --target "$T/k-target" >"$T/k.out" 2>"$T/k.err"
+rc=$?
+[ "$rc" -ne 0 ] || fail "k exit=0 expected nonzero"
+grep -Eqi 'no skills|empty' "$T/k.err" || fail "k stderr does not mention no skills/empty: $(cat "$T/k.err")"
+[ ! -e "$T/k-target" ] || fail "k target was touched"
+echo "PASS k"
+
 echo "ALL PASS"
