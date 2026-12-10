@@ -45,10 +45,19 @@ def ignore_entries(directory, names):
 
 
 def skill_dirs(src):
+    """The exact set of top-level skill directories that will be copied.
+
+    This single function is used both for the disjointness guard and for the
+    copy itself, so the counted set and the copied set can never diverge
+    (e.g. a hidden or ignored-named top-level directory).
+    """
     return sorted(
         entry
         for entry in src.iterdir()
-        if entry.is_dir() and not entry.name.startswith(".")
+        if entry.is_dir()
+        and not entry.name.startswith(".")
+        and entry.name not in IGNORE_NAMES
+        and not any(fnmatch.fnmatch(entry.name, p) for p in IGNORE_PATTERNS)
     )
 
 
@@ -62,13 +71,18 @@ def scrub_tree(root):
         for filename in sorted(filenames):
             path = Path(dirpath) / filename
             try:
-                text = path.read_text(encoding="utf-8")
+                raw = path.read_bytes()
+            except OSError:
+                continue
+            try:
+                text = raw.decode("utf-8")
             except UnicodeDecodeError:
+                # Never touch files that do not decode as UTF-8.
                 continue
             if REAL_HOME not in text:
                 continue
             count = text.count(REAL_HOME)
-            path.write_text(text.replace(REAL_HOME, SCRUB_TARGET), encoding="utf-8")
+            path.write_bytes(raw.replace(REAL_HOME.encode("utf-8"), SCRUB_TARGET.encode("utf-8")))
             lines.append(f"{path.relative_to(root)}: {count} replacements")
     return lines
 
@@ -89,17 +103,10 @@ def main():
         shutil.rmtree(DEST)
     DEST.mkdir(parents=True)
 
-    # Copy each source into a staging dir, then merge into DEST so the final
-    # tree contains exactly the 44 + 15 top-level skill directories.
+    # Copy exactly the skill directories that were checked for overlap.
     for src in (SRC_A, SRC_B):
-        stage = REPO_ROOT / ".copy-stage"
-        if stage.exists():
-            shutil.rmtree(stage)
-        shutil.copytree(src, stage, ignore=ignore_entries)
-        for child in stage.iterdir():
-            if child.is_dir():
-                shutil.copytree(child, DEST / child.name, dirs_exist_ok=True)
-        shutil.rmtree(stage)
+        for child in skill_dirs(src):
+            shutil.copytree(child, DEST / child.name, ignore=ignore_entries)
 
     lines = scrub_tree(DEST)
     if lines:
@@ -112,6 +119,8 @@ def main():
 
     total = len(names_a) + len(names_b)
     print(f"copied A={len(names_a)} B={len(names_b)} total={total}")
+    skill_md = sum(1 for _ in DEST.rglob("SKILL.md"))
+    print(f"SKILL.md files: {skill_md}")
 
 
 if __name__ == "__main__":
