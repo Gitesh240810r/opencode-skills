@@ -132,5 +132,5 @@ Real secret hits, enumerated by file:
 ## Not vendored
 
 - The built-in `report` skill is documented-not-vendored: it is registered in the opencode binary and has no on-disk source in this bundle.
-- The v7.0.1 superpowers cache snapshot is excluded per R1; only the v7.0.2 snapshot is vendored.
+- The v7.0.1 superpowers cache snapshot is excluded per R1; only the v7.1.0 snapshot is vendored.
 - Superpowers snapshot provenance: v7.0.2, commit `522986dabe61efd8bee711a6ffe30df679cf6195`, resolved `git+ssh://git@github.com/obra/superpowers.git#522986dabe61efd8bee711a6ffe30df679cf6195` (the cache package-lock resolved entry; the snapshot itself has no `.git`/`gitHead`).
