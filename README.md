@@ -1,6 +1,6 @@
 # opencode-skills
 
-A private bundle of 59 agent skills (44 from `agents`, 15 from superpowers v7.0.2) with a multi-harness installer.
+A private bundle of 61 agent skills (44 from `agents`, 15 from superpowers v7.1.0, 2 from Google modern-web-guidance) with a multi-harness installer.
 See `INVENTORY.md` for the full report.
 
 ## Install
@@ -49,10 +49,10 @@ If you use the plugin mechanism, skip the vendored copies with `--without-superp
 ./install.sh --harness opencode --without-superpowers
 ```
 
-The vendored snapshot is superpowers v7.0.2 @ `22f0b463e7a5e579904dd6211a520321035526f7`. The unpinned plugin line above tracks upstream HEAD, so it can drift from the vendored snapshot — pinned-commit variant:
+The vendored snapshot is superpowers v7.1.0 @ `522986dabe61efd8bee711a6ffe30df679cf6195`. The unpinned plugin line above tracks upstream HEAD, so it can drift from the vendored snapshot — pinned-commit variant:
 
 ```json
-{"plugins": ["superpowers@git+https://github.com/obra/superpowers.git#22f0b463e7a5e579904dd6211a520321035526f7"]}
+{"plugins": ["superpowers@git+https://github.com/obra/superpowers.git#522986dabe61efd8bee711a6ffe30df679cf6195"]}
 ```
 
 ## Update
@@ -90,7 +90,7 @@ This is a private bundle. Per-skill licence evidence is in `ATTRIBUTION.md`; mos
 │   ├── copy-skills.py
 │   ├── audit.py
 │   └── scrub-log.txt
-├── skills/               # 59 top-level skill directories
+├── skills/               # 61 top-level skill directories
 ├── templates/
 │   ├── opencode.json     # superpowers plugin line only
 │   └── AGENTS.md

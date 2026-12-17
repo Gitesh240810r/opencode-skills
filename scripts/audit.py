@@ -34,9 +34,9 @@ ATTRIBUTION_PATH = REPO_ROOT / "ATTRIBUTION.md"
 
 # Superpowers v7.0.2 skills vendored into this bundle. Provenance: the cache
 # snapshot's package-lock resolved entry
-# git+ssh://git@github.com/obra/superpowers.git#22f0b463e7a5e579904dd6211a520321035526f7
+# git+ssh://git@github.com/obra/superpowers.git#522986dabe61efd8bee711a6ffe30df679cf6195
 # (the snapshot itself carries no .git/gitHead).
-SUPERPOWERS_COMMIT = "22f0b463e7a5e579904dd6211a520321035526f7"
+SUPERPOWERS_COMMIT = "522986dabe61efd8bee711a6ffe30df679cf6195"
 SUPERPOWERS_RESOLVED = (
     "git+ssh://git@github.com/obra/superpowers.git#" + SUPERPOWERS_COMMIT
 )
@@ -58,6 +58,8 @@ SUPERPOWERS_SKILLS = {
     "writing-skills",
 }
 
+GOOGLE_SKILLS = {"modern-web-guidance", "chrome-extensions"}
+
 SECRET_PATTERNS = [
     re.compile(r"sk-[A-Za-z0-9]{20,}"),
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),
@@ -74,7 +76,11 @@ FIXTURE_FILE_SUFFIX = "task-observer/scripts/validate-skill-bundle.py"
 
 
 def source_label(skill_name):
-    return "superpowers-v7.0.2" if skill_name in SUPERPOWERS_SKILLS else "agents"
+    if skill_name in SUPERPOWERS_SKILLS:
+        return "superpowers-v7.1.0"
+    if skill_name in GOOGLE_SKILLS:
+        return "google-modern-web-guidance"
+    return "agents"
 
 
 def iter_files(root):
